@@ -15,9 +15,7 @@ const createOrder = catchAsync(async (req, res) => {
 });
 
 const allOrders = catchAsync(async (req, res) => {
-  console.log("allOrders request received", req.query);
   const result = await OrderServices.allOrdersFromDB(req.query);
-  console.log("allOrders result count", result?.data?.length);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
@@ -76,6 +74,65 @@ const topSellingFoods = catchAsync(async (req, res) => {
   });
 });
 
+const pendingOrders = catchAsync(async (req, res) => {
+  const result = await OrderServices.pendingOrdersFromDB(req.query);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Pending Orders retrieved successfully",
+    meta: result.meta,
+    data: result.data,
+  });
+});
+
+const unshippedOrders = catchAsync(async (req, res) => {
+  const result = await OrderServices.unshippedOrdersFromDB(req.query);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Unshipped Orders retrieved successfully",
+    meta: result.meta,
+    data: result.data,
+  });
+});
+
+const shippedOrders = catchAsync(async (req, res) => {
+  const result = await OrderServices.shippedOrdersFromDB(req.query);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Shipped Orders retrieved successfully",
+    meta: result.meta,
+    data: result.data,
+  });
+});
+
+const cancelOrders = catchAsync(async (req, res) => {
+  const result = await OrderServices.cancelOrdersFromDB(req.query);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Canceled Orders retrieved successfully",
+    meta: result.meta,
+    data: result.data,
+  });
+});
+
+const deliveredOrders = catchAsync(async (req, res) => {
+  const result = await OrderServices.deliveredOrdersFromDB(req.query);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Delivered  Orders retrieved successfully",
+    meta: result.meta,
+    data: result.data,
+  });
+});
 
 
 export const OrderControllers = {
@@ -85,5 +142,9 @@ export const OrderControllers = {
   singleOrder,
   updateOrder,
   topSellingFoods,
-
+  pendingOrders,
+  unshippedOrders,
+  shippedOrders,
+  cancelOrders,
+  deliveredOrders
 };

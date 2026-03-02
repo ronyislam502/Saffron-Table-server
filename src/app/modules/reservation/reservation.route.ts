@@ -8,7 +8,7 @@ import { USER_ROLE } from '../user/user.const';
 const router = express.Router();
 
 router.post(
-  '/',
+  '/create-reservation',
   auth(USER_ROLE.USER, USER_ROLE.ADMIN),
   validateRequest(ReservationValidation.createReservationValidationSchema),
   ReservationController.createReservation,

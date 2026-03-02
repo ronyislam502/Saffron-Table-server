@@ -31,6 +31,6 @@ export type TOrder = {
   invoiceLink?: string;
   po?: string;
   dueDate?: string;
-  createdAt?: string;
-  updatedAt?: string;
+  createdAt?: Date;
+  updatedAt?: Date;
 };

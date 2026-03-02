@@ -6,20 +6,20 @@ export const chatSocket = (io: Server) => {
     console.log("User connected:", socket.id);
 
     // Join a chat room
-    socket.on("joinRoom", async ({ chatId }: { chatId: string }) => {
+    socket.on("join-chat", async (chatId: string) => {
       console.log(`Socket ${socket.id} joining room: ${chatId}`);
       socket.join(chatId);
     });
 
     // Leave a chat room
-    socket.on("leaveRoom", async ({ chatId }: { chatId: string }) => {
+    socket.on("leave-chat", async (chatId: string) => {
       console.log(`Socket ${socket.id} leaving room: ${chatId}`);
       socket.leave(chatId);
     });
 
     // Send a message
     socket.on(
-      "sendMessage",
+      "send-message",
       async (data: { chatId: string; senderId: string; content: string }) => {
         console.log(`Message received for ${data.chatId} from ${data.senderId}: ${data.content}`);
         const message = await ChatServices.sendMessage(
@@ -29,9 +29,8 @@ export const chatSocket = (io: Server) => {
         );
         if (message) {
           console.log(`Message saved and emitting to room ${data.chatId}`);
-          // Ensure chatId is a string in the emitted object for robust client comparison
           const emitData = { ...message.toObject(), chatId: String(message.chatId) };
-          io.to(data.chatId).emit("receiveMessage", emitData);
+          io.to(data.chatId).emit("receive-message", emitData);
         }
       }
     );

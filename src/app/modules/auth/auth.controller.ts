@@ -7,9 +7,10 @@ import AppError from "../../errors/AppError";
 import { TUser } from "../user/user.interface";
 
 const loginUser = catchAsync(async (req, res) => {
-  const result = await AuthServices.loginUserFromDB(req.body);
+  const user = req.user as TUser;
+  const result = await AuthServices.getTokensAfterAuthentication(user);
 
-  const { accessToken, user, refreshToken } = result;
+  const { accessToken, refreshToken } = result;
 
   // res.cookie("accessToken", accessToken, {
   //   secure: config.NODE_ENV === "production",
@@ -42,7 +43,7 @@ const changePassword = catchAsync(async (req, res) => {
   const { ...passwordData } = req.body;
 
   const result = await AuthServices.changePasswordIntoDB(
-    req.user as any,
+    req.user as TUser,
     passwordData
   );
   sendResponse(res, {
@@ -124,10 +125,32 @@ const googleAuth = catchAsync(async (req, res) => {
 
 })
 
+const register = catchAsync(async (req, res) => {
+  const result = await AuthServices.register(req.body);
+  const { accessToken, refreshToken, user } = result;
 
+  res.cookie("refreshToken", refreshToken, {
+    secure: config.NODE_ENV === "production",
+    httpOnly: true,
+    sameSite: "none",
+    maxAge: 1000 * 60 * 60 * 24 * 365,
+  });
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "User registered successfully",
+    data: {
+      user,
+      accessToken,
+      refreshToken,
+    },
+  });
+});
 
 export const AuthControllers = {
   loginUser,
+  register,
   googleAuth,
   changePassword,
   refreshToken,

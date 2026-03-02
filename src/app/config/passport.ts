@@ -1,11 +1,45 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import passport from "passport";
 import { Strategy as GoogleStrategy, Profile, VerifyCallback } from "passport-google-oauth20";
+import { Strategy as LocalStrategy } from "passport-local";
 import { User } from "../modules/user/user.model";
 import config from ".";
-import { USER_ROLE } from "../modules/user/user.const";
+import { USER_ROLE, USER_STATUS } from "../modules/user/user.const";
+import AppError from "../errors/AppError";
+import httpStatus from "http-status";
 
 
+
+passport.use(
+    new LocalStrategy({
+        usernameField: 'email',
+        passwordField: 'password'
+    }, async (email: string, password: string, done: (err: any, user?: any, info?: any) => void) => {
+        try {
+            const user = await User.isUserExistsByEmail(email);
+
+            if (!user) {
+                return done(new AppError(httpStatus.NOT_FOUND, "This user is not found !"), false);
+            }
+
+            if (user.isDeleted) {
+                return done(new AppError(httpStatus.FORBIDDEN, "This user is deleted !"), false);
+            }
+
+            if (user.status === USER_STATUS.BLOCKED) {
+                return done(new AppError(httpStatus.FORBIDDEN, "This user is blocked !"), false);
+            }
+
+            if (!(await User.isPasswordMatched(password, user.password as string))) {
+                return done(new AppError(httpStatus.FORBIDDEN, "Password do not matched"), false);
+            }
+
+            return done(null, user);
+        } catch (error) {
+            return done(error);
+        }
+    })
+);
 
 passport.use(
     new GoogleStrategy(
@@ -24,7 +58,7 @@ passport.use(
 
                 let user = await User.findOne({ email })
 
-                console.log("google user", user)
+                // console.log("google user", user)
 
                 if (!user) {
                     user = await User.create({
@@ -53,11 +87,6 @@ passport.use(
     )
 )
 
-// frontend localhost:5173/login?redirect=/booking -> localhost:5000/api/v1/auth/google?redirect=/booking -> passport -> Google OAuth Consent -> gmail login -> successful -> callback url localhost:5000/api/v1/auth/google/callback -> db store -> token
-
-// Bridge == Google -> user db store -> token
-//Custom -> email , password, role : USER, name... -> registration -> DB -> 1 User create
-//Google -> req -> google -> successful : Jwt Token : Role , email -> DB - Store -> token - api access
 
 
 passport.serializeUser((user: any, done: (err: any, id?: unknown) => void) => {

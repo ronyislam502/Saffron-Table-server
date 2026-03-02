@@ -10,21 +10,8 @@ import { USER_STATUS } from "../user/user.const";
 import sendEmail from "../../utilities/sendEmail";
 import { TUser } from "../user/user.interface";
 
-const loginUserFromDB = async (payload: TLoginUser) => {
-  const user = await User.isUserExistsByEmail(payload?.email);
+const getTokensAfterAuthentication = async (user: TUser) => {
 
-  if (!user) {
-    throw new AppError(httpStatus.NOT_FOUND, "This user is not found !");
-  }
-
-  const isDeleted = user?.isDeleted;
-  if (isDeleted) {
-    throw new AppError(httpStatus.FORBIDDEN, "This user is deleted !");
-  }
-
-  if (!(await User.isPasswordMatched(payload?.password, user?.password as string))) {
-    throw new AppError(httpStatus.FORBIDDEN, "Password do not matched");
-  }
   const jwtPayload = {
     email: user.email,
     role: user.role,
@@ -41,6 +28,31 @@ const loginUserFromDB = async (payload: TLoginUser) => {
     config.refresh_token_secret as string,
     config.refresh_token_expire_in as string
   );
+
+  return {
+    accessToken,
+    refreshToken,
+  };
+};
+
+const loginUserFromDB = async (payload: TLoginUser) => {
+  const user = await User.isUserExistsByEmail(payload?.email);
+
+  if (!user) {
+    throw new AppError(httpStatus.NOT_FOUND, "This user is not found !");
+  }
+
+  const isDeleted = user?.isDeleted;
+
+  if (isDeleted) {
+    throw new AppError(httpStatus.FORBIDDEN, "This user is deleted !");
+  }
+
+  if (!(await User.isPasswordMatched(payload?.password, user?.password as string))) {
+    throw new AppError(httpStatus.FORBIDDEN, "Password do not matched");
+  }
+  
+  const { accessToken, refreshToken } = await getTokensAfterAuthentication(user);
 
   return {
     accessToken,
@@ -63,7 +75,7 @@ const googleLoginFromDB = async (payload:TUser) => {
       auths: [
         {
           provider: "google",
-          providerId: payload.email, // Using email as providerId if real id not available in payload
+          providerId: payload.email, 
         },
       ],
     });
@@ -95,7 +107,7 @@ const googleLoginFromDB = async (payload:TUser) => {
 
 const changePasswordIntoDB = async (
   userData: JwtPayload,
-  payload: { oldPassword: string; newPassword: string }
+  payload: { oldPassword?: string; newPassword: string }
 ) => {
   // checking if the user is exist
   const user = await User.isUserExistsByEmail(userData.email);
@@ -113,9 +125,13 @@ const changePasswordIntoDB = async (
   }
 
   //checking if the password is correct
+  if (user.password && !payload.oldPassword) {
+    throw new AppError(httpStatus.BAD_REQUEST, "Old password is required to change password");
+  }
 
-  if (!(await User.isPasswordMatched(payload.oldPassword, user?.password as string)))
+  if (user.password && !(await User.isPasswordMatched(payload.oldPassword!, user.password as string))) {
     throw new AppError(httpStatus.FORBIDDEN, "Password do not matched");
+  }
 
   //hash new password
   const newHashedPassword = await bcrypt.hash(
@@ -238,7 +254,7 @@ const forgetPasswordFromDB = async (email: string) => {
 
   // console.log(result)
   
-  return result
+  return result;
 };
 
 const resetPasswordFromDB = async (
@@ -287,11 +303,24 @@ const resetPasswordFromDB = async (
   );
 };
 
+const register = async (payload: TUser) => {
+  const user = await User.create(payload);
+  const { accessToken, refreshToken } = await getTokensAfterAuthentication(user);
+
+  return {
+    accessToken,
+    refreshToken,
+    user,
+  };
+};
+
 export const AuthServices = {
+  getTokensAfterAuthentication,
   loginUserFromDB,
   changePasswordIntoDB,
   refreshTokenFromDB,
   forgetPasswordFromDB,
   resetPasswordFromDB,
-  googleLoginFromDB
+  googleLoginFromDB,
+  register,
 };

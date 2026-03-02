@@ -29,17 +29,18 @@ async function main() {
 }
 main();
 
-process.on("unhandledRejection", () => {
+process.on("unhandledRejection", (err) => {
+  console.log("unhandledRejection is detected, shutting down", err);
   if (server) {
-    console.log("unhandledRejection is deleted, shutting down");
     server.close(() => {
       process.exit(1);
     });
+  } else {
+    process.exit(1);
   }
-  process.exit(1);
 });
 
-process.on("uncaughtException", () => {
-  console.log("uncaughtException is deleted, shutting down");
+process.on("uncaughtException", (err) => {
+  console.log("uncaughtException is detected, shutting down", err);
   process.exit(1);
 });

@@ -68,8 +68,14 @@ const getReviewsByFoodIdFromDB = async (foodId: string) => {
   return result;
 };
 
+const deleteReviewFromDB = async (id: string) => {
+  const result = await Review.findByIdAndDelete(id);
+  return result;
+};
+
 export const ReviewServices = {
   createReviewIntoDB,
   getAllReviewsFromDB,
   getReviewsByFoodIdFromDB,
+  deleteReviewFromDB,
 };

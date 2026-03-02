@@ -142,16 +142,6 @@ export const generateInvoiceHTML = (order: TOrder, customer: TUser) => {
             margin-top: 10px;
             border-top: none;
         }
-        .signature-container {
-            margin-top: 60px;
-            text-align: right;
-        }
-        .signature {
-            font-family: 'Dancing Script', cursive;
-            font-size: 48px;
-            color: #000;
-            margin-bottom: 0;
-        }
         .footer {
             margin-top: 100px;
             display: flex;
@@ -180,32 +170,25 @@ export const generateInvoiceHTML = (order: TOrder, customer: TUser) => {
 <body>
     <div class="header">
         <h1 class="invoice-title">Invoice</h1>
-        <div class="logo">LOGO</div>
+        <div class="logo-container">
+            <img src="https://res.cloudinary.com/dkk9lvbtf/image/upload/v1772300265/163e7101-e624-4ea0-a8f1-2ef14b24fcab_cf2ojx.png" alt="Saffron Table Logo" style="width: 100px; height: 100px; object-fit: contain; border-radius: 50%;" />
+        </div>
     </div>
 
     <div class="company-info">
-        <div class="company-name">SnackZilla</div>
+        <div class="company-name">Saffron Table</div>
         <div class="address">
-            Uttara, Dhaka-1230
+            House 2, Road 3, Sector 6, Uttara, Dhaka-1230
         </div>
     </div>
 
     <div class="details-grid">
         <div class="detail-item">
-            <div class="detail-label">Bill To</div>
+            <div class="detail-label">Bill & Ship To</div>
             <div class="detail-value">
                 <strong>${customer?.name}</strong><br>
                 ${fullAddress}<br>
-                ${customer?.phone ? `Phone: ${customer.phone}` : ''}
-            </div>
-        </div>
-        <div class="detail-item">
-            <div class="detail-label">Ship To</div>
-            <div class="detail-label" style="opacity: 0;">.</div>
-            <div class="detail-value">
-                <strong>${customer?.name}</strong><br>
-                ${fullAddress}<br>
-                ${customer?.phone ? `Phone: ${customer.phone}` : ''}
+                ${customer?.phone}
             </div>
         </div>
         <div class="detail-item">
@@ -221,7 +204,6 @@ export const generateInvoiceHTML = (order: TOrder, customer: TUser) => {
             <div class="detail-value" style="text-align: right;">${order?.dueDate || "N/A"}</div>
         </div>
     </div>
-
     <div class="table-container">
         <table>
             <thead>
@@ -239,7 +221,6 @@ export const generateInvoiceHTML = (order: TOrder, customer: TUser) => {
             </tbody>
         </table>
     </div>
-
     <div class="totals-section">
         <div class="total-row">
             <span>Subtotal</span>
@@ -254,17 +235,12 @@ export const generateInvoiceHTML = (order: TOrder, customer: TUser) => {
             <span>$${grandAmount.toFixed(2)}</span>
         </div>
     </div>
-
-    <div class="signature-container">
-        <p class="signature">${customer?.name}</p>
-    </div>
-
     <div class="footer">
         <h2 class="thank-you">Thank you</h2>
         <div class="terms">
             <div class="terms-title">Terms & Conditions</div>
             <p style="margin: 2px 0;">Payment is due within 15 days</p>
-            <p style="margin: 2px 0;">Please make checks payable to: East Repair Inc.</p>
+            <p style="margin: 2px 0;">Please make checks payable to: Saffron Table</p>
         </div>
     </div>
 </body>

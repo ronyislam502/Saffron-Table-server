@@ -33,9 +33,16 @@ const getAllUsersFromDB = async (query: Record<string, unknown>) => {
 };
 
 const getSingleUserFromDB = async (email: string) => {
-  const user = await User.findOne({ email });
+  const user = await User.findOne({ email }).lean();
 
-  return user;
+  if (!user) {
+    return null;
+  }
+
+  return {
+    ...user,
+    hasPassword: !!user.password,
+  };
 };
 
 const updateUserIntoDB = async (
@@ -50,7 +57,10 @@ const updateUserIntoDB = async (
   }
 
   const file = avatar;
-  payload.avatar = file?.path;
+  if (file) {
+    payload.avatar = file?.path;
+  }
+
 
   const result = await User.findByIdAndUpdate(id, payload, {
     new: true,

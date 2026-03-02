@@ -15,7 +15,14 @@ const router = express.Router();
 router.post(
   "/login",
   validateRequest(AuthValidations.loginValidationSchema),
+  passport.authenticate('local', { session: false }),
   AuthControllers.loginUser
+);
+
+router.post(
+  "/register",
+  validateRequest(AuthValidations.registerValidationSchema),
+  AuthControllers.register
 );
 
 router.post(

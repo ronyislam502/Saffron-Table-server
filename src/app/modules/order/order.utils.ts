@@ -60,12 +60,12 @@ export const generateInvoicePDF = async (orderData: any): Promise<Buffer> => {
     }
 
     // Ship To
-    doc.fillColor(textDark).font('Helvetica-Bold').text('SHIP TO', 180, gridY);
-    doc.font('Helvetica').text(orderData.user.name || 'Customer', 180, gridY + 15);
-    doc.fillColor(textGray).text(fullAddress, 180, gridY + 30, { width: 120 });
-    if (orderData.user.phone) {
-        doc.text(`Phone: ${orderData.user.phone}`, 180, doc.y + 5);
-    }
+    // doc.fillColor(textDark).font('Helvetica-Bold').text('SHIP TO', 180, gridY);
+    // doc.font('Helvetica').text(orderData.user.name || 'Customer', 180, gridY + 15);
+    // doc.fillColor(textGray).text(fullAddress, 180, gridY + 30, { width: 120 });
+    // if (orderData.user.phone) {
+    //     doc.text(`Phone: ${orderData.user.phone}`, 180, doc.y + 5);
+    // }
 
     // Invoice Info
     const infoX = 350;
@@ -137,14 +137,14 @@ export const generateInvoicePDF = async (orderData: any): Promise<Buffer> => {
 
     // Footer
     const footerY = 750;
-    doc.fillColor(primaryBlue).font('Helvetica-Bold').fontSize(40).text('Thank you', 50, footerY);
+    doc.fillColor(primaryBlue).font('Helvetica-Bold').fontSize(20).text('Thank you', 20, footerY, {align: 'center'});
     
-    doc.strokeColor(primaryBlue).lineWidth(1).moveTo(300, footerY).lineTo(300, footerY + 80).stroke();
+    // doc.strokeColor(primaryBlue).lineWidth(1).moveTo(300, footerY).lineTo(300, footerY + 80).stroke();
     
-    doc.fillColor(accentOrange).fontSize(10).font('Helvetica-Bold').text('TERMS & CONDITIONS', 315, footerY);
-    doc.fillColor(textDark).font('Helvetica').fontSize(8)
-       .text('Payment is due within 15 days', 315, footerY + 15)
-       .text('Please make checks payable to: SnackZilla', 315, footerY + 30);
+    // doc.fillColor(accentOrange).fontSize(10).font('Helvetica-Bold').text('TERMS & CONDITIONS', 315, footerY);
+    // doc.fillColor(textDark).font('Helvetica').fontSize(8)
+    //    .text('Payment is due within 15 days', 315, footerY + 15)
+    //    .text('Please make checks payable to: SnackZilla', 315, footerY + 30);
 
     doc.end();
   });
