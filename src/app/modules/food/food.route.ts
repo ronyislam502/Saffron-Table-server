@@ -4,7 +4,6 @@ import { multerUpload } from "../../config/multer.config";
 import { parseBody } from "../../middlewares/bodyParser";
 import { validateRequest } from "../../middlewares/validateRequest";
 import { FoodValidations } from "./food.validation";
-import { OrderControllers } from "../order/order.controller";
 import auth from "../../middlewares/auth";
 import { USER_ROLE } from "../user/user.const";
 
@@ -23,9 +22,6 @@ router.get("/", FoodControllers.allFoods);
 
 router.get("/food/:id", FoodControllers.singleFood);
 
-router.get("/top-selling", OrderControllers.topSellingFoods);
-
-router.get("/weekly-top", FoodControllers.weeklyTopFoods);
 
 router.patch(
   "/update/:id",

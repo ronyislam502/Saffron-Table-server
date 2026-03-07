@@ -18,7 +18,13 @@ const app: Application = express();
 app.use(expressSession({
   secret: config.express_session_secret as string,
   resave: false,
-  saveUninitialized: false
+  saveUninitialized: false,
+  proxy: config.NODE_ENV === "production",
+  cookie: {
+    secure: config.NODE_ENV === "production",
+    sameSite: config.NODE_ENV === "production" ? "none" : "lax",
+    httpOnly: true,
+  }
 }))
 
 app.use(passport.initialize());
@@ -27,7 +33,7 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(
   cors({
-    origin: ["http://localhost:3000"],
+    origin: [config.client_url as string, "https://snackzilla.vercel.app"],
     credentials: true,
   })
 );
@@ -43,7 +49,7 @@ cron.schedule("*/5 * * * *", async () => {
 app.use("/api", router);
 
 const getController = (req: Request, res: Response) => {
-  res.send("Saffron Table app");
+  res.send("SnackZilla app");
 };
 
 app.get("/", getController);

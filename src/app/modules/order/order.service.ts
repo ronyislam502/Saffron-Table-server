@@ -61,9 +61,10 @@ const createOrderIntoDB = async (payload: TOrder) => {
       status: ORDER_STATUS.PENDING,
       paymentStatus: PAYMENT_STATUS.PENDING,
       transactionId,
+      statusHistory: [{ status: ORDER_STATUS.PENDING, updatedAt: new Date() }]
     });
 
-    console.log("order", order)
+    // console.log("order", order)
 
     await order.save();
 
@@ -77,7 +78,7 @@ const createOrderIntoDB = async (payload: TOrder) => {
 
     return payment;
   } catch (error: any) {
-    console.log("order-error", error);
+    // console.log("order-error", error);
     throw new AppError(
       httpStatus.FORBIDDEN,
       `Order creation failed: ${error?.message}`
@@ -105,7 +106,13 @@ const allOrdersFromDB = async (query: Record<string, unknown>) => {
     .fields();
 
   const meta = await orderQuery.countTotal();
-  const data = await orderQuery.modelQuery;
+  const rawData = await orderQuery.modelQuery;
+
+  const baseUrl = process.env.LIVE_URL || "https://snackzilla-server.vercel.app";
+  const data = rawData.map((order: any) => ({
+    ...order.toObject(),
+    invoiceLink: `${baseUrl}/api/v1/orders/invoice/${order._id}`,
+  }));
 
   return { meta, data };
 };
@@ -122,6 +129,11 @@ const singleOrderFromDB = async (id: string) => {
       },
     });
 
+  if (result) {
+    const baseUrl = process.env.LIVE_URL || "https://snackzilla-server.vercel.app";
+    (result as any).invoiceLink = `${baseUrl}/api/v1/orders/invoice/${result._id}`;
+  }
+
   return result;
 };
 const updateOrderIntoDB = async (id: string, payload: Partial<TOrder>) => {
@@ -131,7 +143,14 @@ const updateOrderIntoDB = async (id: string, payload: Partial<TOrder>) => {
     throw new AppError(httpStatus.NOT_FOUND, "this Order not found");
   }
 
-  const result = await Order.findByIdAndUpdate(isOrderExists._id, payload, {
+  const updateData: any = { ...payload };
+  if (payload.status && payload.status !== isOrderExists.status) {
+    updateData.$push = {
+      statusHistory: { status: payload.status, updatedAt: new Date() },
+    };
+  }
+
+  const result = await Order.findByIdAndUpdate(isOrderExists._id, updateData, {
     new: true,
     runValidators: true,
   });
@@ -176,7 +195,6 @@ const myOrdersByEmail = async (
 
 const cancelUnpaidOrdersFromDB = async () => {
   const tenMinAgo = new Date(Date.now() - 10 * 60 * 1000);
-  console.log(tenMinAgo);
 
   const result = await Order.updateMany(
     {
@@ -195,52 +213,52 @@ const cancelUnpaidOrdersFromDB = async () => {
   return result;
 };
 
- const topSellingFoodsFromDB = async () => {
-  const result = await Order.aggregate([
-    {
-      $match: {
-        paymentStatus: PAYMENT_STATUS.PAID,
-      },
-    },
-    {
-      $unwind: "$foods",
-    },
-    {
-      $group: {
-        _id: "$foods.food",
-        totalSoldQuantity: { $sum: "$foods.quantity" },
-        totalOrders: { $sum: 1 },
-      },
-    },
-    {
-      $sort: { totalSoldQuantity: -1 },
-    },
-    {
-      $lookup: {
-        from: "foods",
-        localField: "_id",
-        foreignField: "_id",
-        as: "food",
-      },
-    },
-    {
-      $unwind: "$food",
-    },
-    {
-      $project: {
-        _id: 0,
-        foodId: "$food._id",
-        foodName: "$food.name",
-        price: "$food.price",
-        image: "$food.image",
-        totalSoldQuantity: 1,
-        totalOrders: 1,
-      },
-    },
-  ]);
+//  const topSellingFoodsFromDB = async () => {
+//   const result = await Order.aggregate([
+//     {
+//       $match: {
+//         paymentStatus: PAYMENT_STATUS.PAID,
+//       },
+//     },
+//     {
+//       $unwind: "$foods",
+//     },
+//     {
+//       $group: {
+//         _id: "$foods.food",
+//         totalSoldQuantity: { $sum: "$foods.quantity" },
+//         totalOrders: { $sum: 1 },
+//       },
+//     },
+//     {
+//       $sort: { totalSoldQuantity: -1 },
+//     },
+//     {
+//       $lookup: {
+//         from: "foods",
+//         localField: "_id",
+//         foreignField: "_id",
+//         as: "food",
+//       },
+//     },
+//     {
+//       $unwind: "$food",
+//     },
+//     {
+//       $project: {
+//         _id: 0,
+//         foodId: "$food._id",
+//         foodName: "$food.name",
+//         price: "$food.price",
+//         image: "$food.image",
+//         totalSoldQuantity: 1,
+//         totalOrders: 1,
+//       },
+//     },
+//   ]);
 
-  return result;
-};
+//   return result;
+// };
 
 const pendingOrdersFromDB = async (query: Record<string, unknown>) => {
   const status = {
@@ -366,11 +384,9 @@ export const OrderServices = {
   updateOrderIntoDB,
   myOrdersByEmail,
   cancelUnpaidOrdersFromDB,
-  topSellingFoodsFromDB,
   pendingOrdersFromDB,
   unshippedOrdersFromDB,
   shippedOrdersFromDB,
   cancelOrdersFromDB,
   deliveredOrdersFromDB
-
 };

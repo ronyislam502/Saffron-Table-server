@@ -63,16 +63,6 @@ const myOrders = catchAsync(async (req, res) => {
   });
 });
 
-const topSellingFoods = catchAsync(async (req, res) => {
-  const result = await OrderServices.topSellingFoodsFromDB();
-
-  sendResponse(res, {
-    statusCode: httpStatus.OK,
-    success: true,
-    message: "Top selling foods retrieved successfully",
-    data: result,
-  });
-});
 
 const pendingOrders = catchAsync(async (req, res) => {
   const result = await OrderServices.pendingOrdersFromDB(req.query);
@@ -141,10 +131,9 @@ export const OrderControllers = {
   myOrders,
   singleOrder,
   updateOrder,
-  topSellingFoods,
   pendingOrders,
   unshippedOrders,
   shippedOrders,
   cancelOrders,
-  deliveredOrders
+  deliveredOrders,
 };

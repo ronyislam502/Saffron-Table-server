@@ -110,7 +110,7 @@ userSchema.pre("save", async function (next) {
 });
 
 userSchema.post("save", function (doc, next) {
-  console.log(doc.password);
+  // console.log(doc.password);
   doc.password = "";
   next();
 });

@@ -61,6 +61,12 @@ const OrderSchema = new Schema<TOrder>(
     dueDate: {
       type: String,
     },
+    statusHistory: [
+      {
+        status: { type: String, required: true },
+        updatedAt: { type: Date, default: Date.now },
+      },
+    ],
   },
   {
     timestamps: true,

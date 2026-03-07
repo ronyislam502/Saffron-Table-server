@@ -86,28 +86,7 @@ const deleteFood = catchAsync(async (req, res) => {
   });
 });
 
-const weeklyTopFoods = catchAsync(async (req, res) => {
-  const result = await FoodServices.weeklyTopFoodsFromDB();
 
-  sendResponse(res, {
-    statusCode: httpStatus.OK,
-    success: true,
-    message: "Weekly top foods retrieved successfully",
-    data: result,
-  });
-});
-
-
-const monthlyTopFoods = catchAsync(async (req, res) => {
-  const result = await FoodServices.monthlyTopFoods();
-
-  sendResponse(res, {
-    statusCode: httpStatus.OK,
-    success: true,
-    message: "Monthly top foods retrieved successfully",
-    data: result,
-  });
-});
 
 export const FoodControllers = {
   createFood,
@@ -116,6 +95,5 @@ export const FoodControllers = {
   updateFood,
   deleteFood,
   allFoodsByCategory,
-  weeklyTopFoods,
-  monthlyTopFoods
+
 };

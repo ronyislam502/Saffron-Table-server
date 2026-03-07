@@ -1,10 +1,22 @@
 import httpStatus from "http-status";
 import catchAsync from "../../utilities/catchAsync";
 import sendResponse from "../../utilities/sendResponse";
+import { User } from "../user/user.model";
 import { ChatServices } from "./chat.service";
 
 const createOrGetChat = catchAsync(async (req, res) => {
-  const { userId, adminId } = req.body;
+  const userId = req.body.userId || (req as any).user?.user;
+  let adminId = req.body.adminId;
+
+  if (!userId) {
+    throw new Error("User ID is required for chat synchronization");
+  }
+
+  if (!adminId) {
+    const admin = await User.findOne({ role: "ADMIN" });
+    adminId = admin?._id;
+  }
+
   const result = await ChatServices.getOrCreateChat(userId, adminId);
 
   sendResponse(res, {

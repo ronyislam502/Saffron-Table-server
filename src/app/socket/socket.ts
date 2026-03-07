@@ -3,17 +3,17 @@ import { ChatServices } from "../modules/chat/chat.service";
 
 export const chatSocket = (io: Server) => {
   io.on("connection", (socket: Socket) => {
-    console.log("User connected:", socket.id);
+    // console.log("User connected:", socket.id);
 
     // Join a chat room
     socket.on("join-chat", async (chatId: string) => {
-      console.log(`Socket ${socket.id} joining room: ${chatId}`);
+      // console.log(`Socket ${socket.id} joining room: ${chatId}`);
       socket.join(chatId);
     });
 
     // Leave a chat room
     socket.on("leave-chat", async (chatId: string) => {
-      console.log(`Socket ${socket.id} leaving room: ${chatId}`);
+      // console.log(`Socket ${socket.id} leaving room: ${chatId}`);
       socket.leave(chatId);
     });
 
@@ -21,14 +21,14 @@ export const chatSocket = (io: Server) => {
     socket.on(
       "send-message",
       async (data: { chatId: string; senderId: string; content: string }) => {
-        console.log(`Message received for ${data.chatId} from ${data.senderId}: ${data.content}`);
+        // console.log(`Message received for ${data.chatId} from ${data.senderId}: ${data.content}`);
         const message = await ChatServices.sendMessage(
           data.chatId,
           data.senderId,
           data.content
         );
         if (message) {
-          console.log(`Message saved and emitting to room ${data.chatId}`);
+          // console.log(`Message saved and emitting to room ${data.chatId}`);
           const emitData = { ...message.toObject(), chatId: String(message.chatId) };
           io.to(data.chatId).emit("receive-message", emitData);
         }
@@ -58,9 +58,9 @@ export const chatSocket = (io: Server) => {
 
     // Fetch messages for a chat
     socket.on("getMessages", async ({ chatId }) => {
-      console.log(`Fetching messages for chatId: ${chatId}`);
+      // console.log(`Fetching messages for chatId: ${chatId}`);
       const messages = await ChatServices.getMessagesByChatId(chatId);
-      console.log(`Found ${messages.length} messages, emitting to socket ${socket.id}`);
+      // console.log(`Found ${messages.length} messages, emitting to socket ${socket.id}`);
       socket.emit("chatMessages", messages);
     });
 

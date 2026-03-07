@@ -574,6 +574,7 @@ export const UserStatisticsFromDB = async (
     throw new Error("User not found");
   }
   const match: any = {
+    user: user._id,
     status: { $ne: "CANCELLED" }, // exclude cancelled
   };
 
@@ -595,8 +596,6 @@ export const UserStatisticsFromDB = async (
       },
     },
     { $unwind: "$food" },
-
-    // populate category details
     {
       $lookup: {
         from: "categories",
@@ -606,8 +605,6 @@ export const UserStatisticsFromDB = async (
       },
     },
     { $unwind: "$category" },
-
-    // group by category
     {
       $group: {
         _id: "$category._id",
@@ -620,7 +617,92 @@ export const UserStatisticsFromDB = async (
     },
   ]);
 
-  // Separate aggregation for total spend, refund, tax, food-wise
+  // ==== Daily Spend + Progress ====
+  const dailySpend = await Order.aggregate([
+    { $match: match },
+    {
+      $group: {
+        _id: {
+          day: { $dayOfMonth: "$createdAt" },
+          month: { $month: "$createdAt" },
+          year: { $year: "$createdAt" },
+        },
+        totalSpend: {
+          $sum: { $cond: [{ $eq: ["$paymentStatus", "REFUNDED"] }, 0, "$grandAmount"] },
+        },
+      },
+    },
+    { $sort: { "_id.year": 1, "_id.month": 1, "_id.day": 1 } },
+  ]);
+
+  const dailyWithProgress = dailySpend.map((day, idx) => {
+    if (idx === 0) return { ...day, progress: 0 };
+    const prevSpend = dailySpend[idx - 1].totalSpend || 0;
+    return { ...day, progress: calculateProgress(day.totalSpend, prevSpend) };
+  });
+
+  // ==== Weekly Spend + Progress ====
+  const weeklySpend = await Order.aggregate([
+    { $match: match },
+    {
+      $group: {
+        _id: {
+          week: { $isoWeek: "$createdAt" },
+          year: { $isoWeekYear: "$createdAt" },
+        },
+        totalSpend: {
+          $sum: { $cond: [{ $eq: ["$paymentStatus", "REFUNDED"] }, 0, "$grandAmount"] },
+        },
+      },
+    },
+    { $sort: { "_id.year": 1, "_id.week": 1 } },
+  ]);
+
+  const weeklyWithProgress = weeklySpend.map((week, idx) => {
+    if (idx === 0) return { ...week, progress: 0 };
+    const prevSpend = weeklySpend[idx - 1].totalSpend || 0;
+    return { ...week, progress: calculateProgress(week.totalSpend, prevSpend) };
+  });
+
+  // ==== Monthly Spend + Progress ====
+  const monthlySpend = await Order.aggregate([
+    { $match: match },
+    {
+      $group: {
+        _id: { month: { $month: "$createdAt" }, year: { $year: "$createdAt" } },
+        totalSpend: {
+          $sum: { $cond: [{ $eq: ["$paymentStatus", "REFUNDED"] }, 0, "$grandAmount"] },
+        },
+      },
+    },
+    { $sort: { "_id.year": 1, "_id.month": 1 } },
+  ]);
+
+  const monthlyWithProgress = monthlySpend.map((month, idx) => {
+    if (idx === 0) return { ...month, progress: 0 };
+    const prevSpend = monthlySpend[idx - 1].totalSpend || 0;
+    return { ...month, progress: calculateProgress(month.totalSpend, prevSpend) };
+  });
+
+  // ==== Yearly Spend + Progress ====
+  const yearlySpend = await Order.aggregate([
+    { $match: match },
+    {
+      $group: {
+        _id: { year: { $year: "$createdAt" } },
+        totalSpend: {
+          $sum: { $cond: [{ $eq: ["$paymentStatus", "REFUNDED"] }, 0, "$grandAmount"] },
+        },
+      },
+    },
+    { $sort: { "_id.year": 1 } },
+  ]);
+
+  const yearlyWithProgress = yearlySpend.map((year, idx) => {
+    if (idx === 0) return { ...year, progress: 0 };
+    const prevSpend = yearlySpend[idx - 1].totalSpend || 0;
+    return { ...year, progress: calculateProgress(year.totalSpend, prevSpend) };
+  });
 
   const totals = await Order.aggregate([
     { $match: match },
@@ -643,7 +725,6 @@ export const UserStatisticsFromDB = async (
       },
     },
     { $unwind: "$category" },
-
     {
       $group: {
         _id: null,
@@ -706,6 +787,10 @@ export const UserStatisticsFromDB = async (
     totalSpendWithoutTax: totals[0]?.totalSpendWithoutTax || 0,
     totalTax: totals[0]?.totalTax || 0,
     totalRefundAmount: totals[0]?.totalRefundAmount || 0,
+    dailySpend: dailyWithProgress,
+    weeklySpend: weeklyWithProgress,
+    monthlySpend: monthlyWithProgress,
+    yearlySpend: yearlyWithProgress,
     categoryWise: result,
     foodWise: Object.values(foodWiseMap),
   };
@@ -713,6 +798,7 @@ export const UserStatisticsFromDB = async (
 
 
 export type TimeFilter = "daily" | "weekly" | "monthly" | "yearly";
+
 const topSellingFoodsFromDB = async (filter?: TimeFilter) => {
   const now = new Date();
   let startDate: Date | null = null;
@@ -738,7 +824,7 @@ const topSellingFoodsFromDB = async (filter?: TimeFilter) => {
   }
 
   const matchStage: any = {
-    paymentStatus: PAYMENT_STATUS.PAID,
+    paymentStatus: { $in: [PAYMENT_STATUS.PAID, PAYMENT_STATUS.SUCCEEDED] },
   };
 
   if (startDate) {

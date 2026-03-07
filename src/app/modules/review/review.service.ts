@@ -64,7 +64,9 @@ const getAllReviewsFromDB = async () => {
 const getReviewsByFoodIdFromDB = async (foodId: string) => {
   const result = await Review.find({ food: foodId })
     .populate("user", "name avatar")
+    .populate("food", "name image")
     .sort({ createdAt: -1 });
+  
   return result;
 };
 

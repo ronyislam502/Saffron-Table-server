@@ -13,6 +13,8 @@ import { TUser } from "../user/user.interface";
 const getTokensAfterAuthentication = async (user: TUser) => {
 
   const jwtPayload = {
+    user: user._id,
+    name: user.name,
     email: user.email,
     role: user.role,
   };
@@ -70,7 +72,7 @@ const googleLoginFromDB = async (payload:TUser) => {
       email: payload.email,
       phone: payload.phone,
       avatar: payload.avatar,
-      role: "user",
+      role: "USER",
       isVerified: true,
       auths: [
         {
@@ -82,6 +84,8 @@ const googleLoginFromDB = async (payload:TUser) => {
   }
 
   const jwtPayload = {
+    user: user._id,
+    name: user.name,
     email: user.email,
     role: user.role,
   };

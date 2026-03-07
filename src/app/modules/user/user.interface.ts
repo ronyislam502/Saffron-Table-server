@@ -11,6 +11,7 @@ export type TAddress = {
 };
 
 export type TUser = {
+  _id: Types.ObjectId;
   name: string;
   email: string;
   password?: string;

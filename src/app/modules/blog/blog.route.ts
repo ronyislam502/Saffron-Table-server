@@ -4,13 +4,15 @@ import { parseBody } from "../../middlewares/bodyParser";
 import { BlogControllers } from "./blog.controller";
 import { validateRequest } from "../../middlewares/validateRequest";
 import { BlogValidations } from "./blog.validation";
+import auth from "../../middlewares/auth";
+import { USER_ROLE } from "../user/user.const";
 
 
 
 const router = Router();
 
 router.post(
-  "/create-blog",
+  "/create-blog", auth( USER_ROLE.ADMIN),
   multerUpload.single("image"),
   parseBody,
   validateRequest(BlogValidations.createBlogSchema),

@@ -21,13 +21,13 @@ router.get("/", UserControllers.getAllUsers);
 
 router.get(
   "/user/:email",
-  // auth(USER_ROLE.ADMIN, USER_ROLE.USER),
+  auth(USER_ROLE.ADMIN, USER_ROLE.USER),
   UserControllers.getSingleUser
 );
 
 router.patch(
   "/update/:id",
-  // auth(USER_ROLE.ADMIN, USER_ROLE.USER),
+  auth(USER_ROLE.ADMIN, USER_ROLE.USER),
   multerUpload.single("avatar"),
   parseBody,
   validateRequest(UserValidations.updateUserValidationSchema),

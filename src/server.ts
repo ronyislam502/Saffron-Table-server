@@ -12,12 +12,12 @@ async function main() {
     await mongoose.connect(config.database_url as string);
 
     server = app.listen(config.port, () => {
-      console.log(`Saffron Table app listening on port: ${config.port}`);
+      console.log(`SnackZilla app listening on port: ${config.port}`);
     });
 
     const io = new SocketServer(server, {
       cors: {
-        origin: ["http://localhost:3000"],
+        origin: [config.client_url as string, "http://localhost:3000", "http://localhost:3001"],
         credentials: true,
       },
     });

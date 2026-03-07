@@ -31,6 +31,7 @@ export type TOrder = {
   invoiceLink?: string;
   po?: string;
   dueDate?: string;
+  statusHistory?: { status: string; updatedAt: Date }[];
   createdAt?: Date;
   updatedAt?: Date;
 };

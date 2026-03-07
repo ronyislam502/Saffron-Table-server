@@ -117,7 +117,7 @@ const googleAuth = catchAsync(async (req, res) => {
     maxAge: 1000 * 60 * 60 * 24 * 365,
   });
 
-   const redirectUrl = `${url}?accessToken=${accessToken}`;
+   const redirectUrl = `${url}/google-success?accessToken=${accessToken}`;
 
    res.redirect(`${redirectUrl}${redirectTo ? `&redirect=${redirectTo}` : ""}`);
 

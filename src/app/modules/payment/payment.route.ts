@@ -1,11 +1,13 @@
 import { Router } from "express";
 import { PaymentControllers } from "./payment.controller";
+import { USER_ROLE } from "../user/user.const";
+import auth from "../../middlewares/auth";
 
 const router = Router();
 
 router.post(
   "/confirm",
-  //   auth(USER_ROLE.admin, USER_ROLE.user),
+    auth(USER_ROLE.ADMIN, USER_ROLE.USER),
   PaymentControllers.confirmPayment
 );
 

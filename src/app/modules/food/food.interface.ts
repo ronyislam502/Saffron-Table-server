@@ -1,6 +1,6 @@
 import { Types } from "mongoose";
 
-export const USER_ROLE = {
+export const Food_ROLE = {
   Mild: "Mild",
   Medium: "Medium",
   Hot: "Hot",

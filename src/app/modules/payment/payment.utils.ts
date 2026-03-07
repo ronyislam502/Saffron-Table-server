@@ -12,7 +12,7 @@ dotenv.config();
 export const initiatePayment = async (paymentData: TPayment) => {
   const customer = await User.findById(paymentData?.user);
 
-  console.log("customer", customer)
+  // console.log("customer", customer)
   const address = customer?.address
     ? `${customer?.address?.street}, ${customer?.address?.city}-${customer?.address?.postalCode}, ${customer?.address?.state}, ${customer.address.country}`
     : "";
